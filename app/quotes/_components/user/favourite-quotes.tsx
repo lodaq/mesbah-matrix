@@ -20,7 +20,7 @@ export default function UserFavouriteQuotesPage() {
       }}
       render={(index) => <QuoteSkeleton key={index} />}
     />
-  ) : !quotes || !quotes.favourite || isError || quotes.favourite.length === 0 ? (
+  ) : !quotes?.favourite || isError || quotes.favourite.length === 0 ? (
     <NoFavouriteQuotes />
   ) : (
     <Masonry

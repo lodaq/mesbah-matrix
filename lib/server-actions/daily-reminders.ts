@@ -39,7 +39,7 @@ const getDailyReminders = async (): Promise<DailyRemindersT | undefined> => {
     const shared = resShared.data() as SharedT;
 
     if (!shared || today !== shared.today) {
-      dailyReminders.order.map((id) => {
+      dailyReminders.order.forEach((id) => {
         dailyReminders.reminders[id].done = false;
       });
 

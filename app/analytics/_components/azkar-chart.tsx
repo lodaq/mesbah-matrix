@@ -45,7 +45,7 @@ export default function AzkarChart({ analytics }: { analytics: AnalyticsT }) {
   const [type, setType] = useState<AnalyticsTypeT>('day');
 
   const dayChartData = last7Days.map((day) => ({
-    day: getDayName(new Date(day).getDay().toString()),
+    period: getDayName(new Date(day).getDay().toString()),
     azkar: analytics.find((a) => a.date === day)?.finishedAzkar || 0,
   }));
 
@@ -56,7 +56,7 @@ export default function AzkarChart({ analytics }: { analytics: AnalyticsT }) {
     const endDate = !isThisWeek ? new Date(last7Weeks[idx + 1]) : today;
 
     return {
-      week: getOrdinalSuffix(+w.slice(-2)),
+      period: getOrdinalSuffix(+w.slice(-2)),
       azkar: analytics
         .filter((item) => {
           const itemDate = new Date(item.date);
@@ -75,7 +75,7 @@ export default function AzkarChart({ analytics }: { analytics: AnalyticsT }) {
       .reduce((acc, cur) => acc + (cur.finishedAzkar || 0), 0);
 
     return {
-      month: getMonthName(month),
+      period: getMonthName(month),
       azkar,
     };
   });
@@ -109,7 +109,7 @@ export default function AzkarChart({ analytics }: { analytics: AnalyticsT }) {
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey={type}
+              dataKey='period'
               tickLine={false}
               axisLine={false}
               tickMargin={8}

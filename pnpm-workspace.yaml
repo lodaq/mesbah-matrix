@@ -1,8 +1,0 @@
-allowBuilds:
-  '@firebase/util': true
-  '@parcel/watcher': true
-  '@tailwindcss/oxide': true
-  '@vercel/speed-insights': true
-  core-js: true
-  protobufjs: true
-  sharp: true

@@ -1,7 +1,14 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.1.1/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
   "files": {
-    "includes": ["**", "!**/components/ui/**/*", "!**/.next/**/*", "!**/node_modules/**/*"]
+    "includes": [
+      "**",
+      "!**/components/ui/**/*",
+      "!**/.next/**/*",
+      "!**/node_modules/**/*",
+      "!**/next-env.d.ts",
+      "!**/public/**/*.svg"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -12,11 +19,17 @@
     "lineWidth": 100,
     "attributePosition": "auto"
   },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "off",
         "noArrayIndexKey": "off"
@@ -61,6 +74,9 @@
   "css": {
     "formatter": {
       "enabled": true
+    },
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }

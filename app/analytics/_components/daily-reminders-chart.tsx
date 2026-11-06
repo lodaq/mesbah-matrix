@@ -45,7 +45,7 @@ export default function DailyRemindersChart({ analytics }: { analytics: Analytic
   const [type, setType] = useState<AnalyticsTypeT>('day');
 
   const dayChartData = last7Days.map((day) => ({
-    day: getDayName(new Date(day).getDay().toString()),
+    period: getDayName(new Date(day).getDay().toString()),
     reminders: analytics.find((a) => a.date === day)?.finishedDailyRemembers || 0,
   }));
 
@@ -56,7 +56,7 @@ export default function DailyRemindersChart({ analytics }: { analytics: Analytic
     const endDate = !isThisWeek ? new Date(last7Weeks[idx + 1]) : today;
 
     return {
-      week: getOrdinalSuffix(+w.slice(-2)),
+      period: getOrdinalSuffix(+w.slice(-2)),
       reminders: analytics
         .filter((item) => {
           const itemDate = new Date(item.date);
@@ -75,7 +75,7 @@ export default function DailyRemindersChart({ analytics }: { analytics: Analytic
       .reduce((acc, cur) => acc + (cur.finishedDailyRemembers || 0), 0);
 
     return {
-      month: getMonthName(month),
+      period: getMonthName(month),
       reminders,
     };
   });
@@ -109,7 +109,7 @@ export default function DailyRemindersChart({ analytics }: { analytics: Analytic
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey={type}
+              dataKey='period'
               tickLine={false}
               axisLine={false}
               tickMargin={8}

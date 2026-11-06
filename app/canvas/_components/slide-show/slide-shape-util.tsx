@@ -10,6 +10,7 @@ import {
   T,
   type TLBaseShape,
   type TLResizeInfo,
+  useEditor,
   useValue,
 } from 'tldraw';
 import { moveToSlide, useSlides } from './use-slides';
@@ -21,6 +22,12 @@ export type SlideShape = TLBaseShape<
     h: number;
   }
 >;
+
+declare module 'tldraw' {
+  interface TLGlobalShapePropsMap {
+    slide: { w: number; h: number };
+  }
+}
 
 export class SlideShapeUtil extends ShapeUtil<SlideShape> {
   static override type = 'slide' as const;
@@ -70,65 +77,69 @@ export class SlideShapeUtil extends ShapeUtil<SlideShape> {
   };
 
   component(shape: SlideShape) {
-    const bounds = this.editor.getShapeGeometry(shape).bounds;
-
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const zoomLevel = useValue('zoom level', () => this.editor.getZoomLevel(), [this.editor]);
-
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const slides = useSlides();
-    const index = slides.findIndex((s) => s.id === shape.id);
-
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const handleLabelPointerDown = useCallback(() => this.editor.select(shape.id), [shape.id]);
-
-    if (!bounds) return null;
-
-    return (
-      <>
-        <div onPointerDown={handleLabelPointerDown} className='slide-shape-label'>
-          {`Slide ${index + 1}`}
-        </div>
-        <SVGContainer>
-          <g
-            style={{
-              stroke: 'var(--color-text)',
-              strokeWidth: 'calc(1px * var(--tl-scale))',
-              opacity: 0.25,
-            }}
-            pointerEvents='none'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          >
-            {bounds.sides.map((side, i) => {
-              const { strokeDasharray, strokeDashoffset } = getPerfectDashProps(
-                side[0].dist(side[1]),
-                1 / zoomLevel,
-                {
-                  style: 'dashed',
-                  lengthRatio: 6,
-                },
-              );
-
-              return (
-                <line
-                  key={`side-${i}`}
-                  x1={side[0].x}
-                  y1={side[0].y}
-                  x2={side[1].x}
-                  y2={side[1].y}
-                  strokeDasharray={strokeDasharray}
-                  strokeDashoffset={strokeDashoffset}
-                />
-              );
-            })}
-          </g>
-        </SVGContainer>
-      </>
-    );
+    return <SlideComponent shape={shape} />;
   }
 
-  indicator(shape: SlideShape) {
-    return <rect width={shape.props.w} height={shape.props.h} />;
+  getIndicatorPath(shape: SlideShape) {
+    const path = new Path2D();
+    path.rect(0, 0, shape.props.w, shape.props.h);
+    return path;
   }
+}
+
+function SlideComponent({ shape }: { shape: SlideShape }) {
+  const editor = useEditor();
+  const bounds = editor.getShapeGeometry(shape).bounds;
+
+  const zoomLevel = useValue('zoom level', () => editor.getZoomLevel(), [editor]);
+
+  const slides = useSlides();
+  const index = slides.findIndex((s) => s.id === shape.id);
+
+  const handleLabelPointerDown = useCallback(() => editor.select(shape.id), [shape.id]);
+
+  if (!bounds) return null;
+
+  return (
+    <>
+      <div onPointerDown={handleLabelPointerDown} className='slide-shape-label'>
+        {`Slide ${index + 1}`}
+      </div>
+      <SVGContainer>
+        <g
+          style={{
+            stroke: 'var(--color-text)',
+            strokeWidth: 'calc(1px * var(--tl-scale))',
+            opacity: 0.25,
+          }}
+          pointerEvents='none'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        >
+          {bounds.sides.map((side, i) => {
+            const { strokeDasharray, strokeDashoffset } = getPerfectDashProps(
+              side[0].dist(side[1]),
+              1 / zoomLevel,
+              {
+                style: 'dashed',
+                lengthRatio: 6,
+              },
+            );
+
+            return (
+              <line
+                key={`side-${i}`}
+                x1={side[0].x}
+                y1={side[0].y}
+                x2={side[1].x}
+                y2={side[1].y}
+                strokeDasharray={strokeDasharray}
+                strokeDashoffset={strokeDashoffset}
+              />
+            );
+          })}
+        </g>
+      </SVGContainer>
+    </>
+  );
 }

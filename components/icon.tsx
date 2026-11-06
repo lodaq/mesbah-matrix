@@ -41,6 +41,7 @@ export default function Icon({
       <Tooltip delayDuration={300}>
         <TooltipTrigger asChild>
           <Button
+            aria-label={description}
             size={size || 'icon'}
             variant={variant || 'outline'}
             onClick={onClick}

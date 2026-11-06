@@ -37,7 +37,7 @@ export default function FavouritesFolder() {
   const [ayahs, setAyahs] = useState<FavouriteAyahT[]>([]);
 
   useEffect(() => {
-    if (!quran || !quran.favouriteAyahs || isLoading || isError) return;
+    if (!quran?.favouriteAyahs || isLoading || isError) return;
     setSurahs(getNewSurahs(quran.favouriteAyahs));
     setAyahs(getNewAyahs(quran.favouriteAyahs, surah));
     // eslint-disable-next-line react-hooks/exhaustive-deps

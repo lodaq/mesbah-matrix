@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { createContext, useContext } from 'react';
 import {
   Box,
   getIndicesBetween,
@@ -15,131 +15,142 @@ import {
 import { ExportPdfButton } from './export-pdf-button';
 import type { Pdf } from './pdf-picker';
 
+const PdfContext = createContext<Pdf | null>(null);
+function usePdf() {
+  const pdf = useContext(PdfContext);
+  if (!pdf) throw new Error('PDF context is required');
+  return pdf;
+}
+function PdfOverlay() {
+  return <PageOverlayScreen pdf={usePdf()} />;
+}
+function PdfSharePanel() {
+  return <ExportPdfButton pdf={usePdf()} />;
+}
+const pdfComponents: TLComponents = {
+  PageMenu: null,
+  InFrontOfTheCanvas: PdfOverlay,
+  SharePanel: PdfSharePanel,
+};
+
 // TODO:
 // - prevent changing pages (create page, change page, move shapes to new page)
 // - prevent locked shape context menu
 // - inertial scrolling for constrained camera
 // - render pages on-demand instead of all at once.
 export function PdfEditor({ pdf }: { pdf: Pdf }) {
-  const components = useMemo<TLComponents>(
-    () => ({
-      PageMenu: null,
-      InFrontOfTheCanvas: () => <PageOverlayScreen pdf={pdf} />,
-      SharePanel: () => <ExportPdfButton pdf={pdf} />,
-    }),
-    [pdf],
-  );
-
   return (
-    <Tldraw
-      onMount={(editor) => {
-        editor.createAssets(
-          pdf.pages.map((page) => ({
-            id: page.assetId,
-            typeName: 'asset',
-            type: 'image',
-            meta: {},
-            props: {
-              w: page.bounds.w,
-              h: page.bounds.h,
-              mimeType: 'image/png',
-              src: page.src,
-              name: 'page',
-              isAnimated: false,
-            },
-          })),
-        );
-        editor.createShapes(
-          pdf.pages.map(
-            (page): TLShapePartial<TLImageShape> => ({
-              id: page.shapeId,
+    <PdfContext.Provider value={pdf}>
+      <Tldraw
+        onMount={(editor) => {
+          editor.createAssets(
+            pdf.pages.map((page) => ({
+              id: page.assetId,
+              typeName: 'asset',
               type: 'image',
-              x: page.bounds.x,
-              y: page.bounds.y,
-              isLocked: true,
+              meta: {},
               props: {
-                assetId: page.assetId,
                 w: page.bounds.w,
                 h: page.bounds.h,
+                mimeType: 'image/png',
+                src: page.src,
+                name: 'page',
+                isAnimated: false,
               },
-            }),
-          ),
-        );
-
-        const shapeIds = pdf.pages.map((page) => page.shapeId);
-        const shapeIdSet = new Set(shapeIds);
-
-        // Don't let the user unlock the pages
-        editor.sideEffects.registerBeforeChangeHandler('shape', (prev, next) => {
-          if (!shapeIdSet.has(next.id)) return next;
-          if (next.isLocked) return next;
-          return { ...prev, isLocked: true };
-        });
-
-        // Make sure the shapes are below any of the other shapes
-        function makeSureShapesAreAtBottom() {
-          const shapes = shapeIds.map((id) => editor.getShape(id)!).sort(sortByIndex);
-          const pageId = editor.getCurrentPageId();
-
-          const siblings = editor.getSortedChildIdsForParent(pageId);
-          const currentBottomShapes = siblings
-            .slice(0, shapes.length)
-            .map((id) => editor.getShape(id)!);
-
-          if (currentBottomShapes.every((shape, i) => shape.id === shapes[i].id)) return;
-
-          const otherSiblings = siblings.filter((id) => !shapeIdSet.has(id));
-          const bottomSibling = otherSiblings[0];
-          const lowestIndex = editor.getShape(bottomSibling)!.index;
-
-          const indexes = getIndicesBetween(undefined, lowestIndex, shapes.length);
-          editor.updateShapes(
-            shapes.map((shape, i) => ({
-              id: shape.id,
-              type: shape.type,
-              isLocked: shape.isLocked,
-              index: indexes[i],
             })),
           );
-        }
+          editor.createShapes(
+            pdf.pages.map(
+              (page): TLShapePartial<TLImageShape> => ({
+                id: page.shapeId,
+                type: 'image',
+                x: page.bounds.x,
+                y: page.bounds.y,
+                isLocked: true,
+                props: {
+                  assetId: page.assetId,
+                  w: page.bounds.w,
+                  h: page.bounds.h,
+                },
+              }),
+            ),
+          );
 
-        makeSureShapesAreAtBottom();
-        editor.sideEffects.registerAfterCreateHandler('shape', makeSureShapesAreAtBottom);
-        editor.sideEffects.registerAfterChangeHandler('shape', makeSureShapesAreAtBottom);
+          const shapeIds = pdf.pages.map((page) => page.shapeId);
+          const shapeIdSet = new Set(shapeIds);
 
-        // Constrain the camera to the bounds of the pages
-        const targetBounds = pdf.pages.reduce(
-          (acc, page) => acc.union(page.bounds),
-          pdf.pages[0].bounds.clone(),
-        );
-
-        function updateCameraBounds(isMobile: boolean) {
-          editor.setCameraOptions({
-            constraints: {
-              bounds: targetBounds,
-              padding: { x: isMobile ? 16 : 164, y: 64 },
-              origin: { x: 0.5, y: 0 },
-              initialZoom: 'fit-x-100',
-              baseZoom: 'default',
-              behavior: 'contain',
-            },
+          // Don't let the user unlock the pages
+          editor.sideEffects.registerBeforeChangeHandler('shape', (prev, next) => {
+            if (!shapeIdSet.has(next.id)) return next;
+            if (next.isLocked) return next;
+            return { ...prev, isLocked: true };
           });
-          editor.setCamera(editor.getCamera(), { reset: true });
-        }
 
-        let isMobile = editor.getViewportScreenBounds().width < 840;
+          // Make sure the shapes are below any of the other shapes
+          function makeSureShapesAreAtBottom() {
+            const shapes = shapeIds.map((id) => editor.getShape(id)!).sort(sortByIndex);
+            const pageId = editor.getCurrentPageId();
 
-        react('update camera', () => {
-          const isMobileNow = editor.getViewportScreenBounds().width < 840;
-          if (isMobileNow === isMobile) return;
-          isMobile = isMobileNow;
+            const siblings = editor.getSortedChildIdsForParent(pageId);
+            const currentBottomShapes = siblings
+              .slice(0, shapes.length)
+              .map((id) => editor.getShape(id)!);
+
+            if (currentBottomShapes.every((shape, i) => shape.id === shapes[i].id)) return;
+
+            const otherSiblings = siblings.filter((id) => !shapeIdSet.has(id));
+            const bottomSibling = otherSiblings[0];
+            const lowestIndex = editor.getShape(bottomSibling)!.index;
+
+            const indexes = getIndicesBetween(undefined, lowestIndex, shapes.length);
+            editor.updateShapes(
+              shapes.map((shape, i) => ({
+                id: shape.id,
+                type: shape.type,
+                isLocked: shape.isLocked,
+                index: indexes[i],
+              })),
+            );
+          }
+
+          makeSureShapesAreAtBottom();
+          editor.sideEffects.registerAfterCreateHandler('shape', makeSureShapesAreAtBottom);
+          editor.sideEffects.registerAfterChangeHandler('shape', makeSureShapesAreAtBottom);
+
+          // Constrain the camera to the bounds of the pages
+          const targetBounds = pdf.pages.reduce(
+            (acc, page) => acc.union(page.bounds),
+            pdf.pages[0].bounds.clone(),
+          );
+
+          function updateCameraBounds(isMobile: boolean) {
+            editor.setCameraOptions({
+              constraints: {
+                bounds: targetBounds,
+                padding: { x: isMobile ? 16 : 164, y: 64 },
+                origin: { x: 0.5, y: 0 },
+                initialZoom: 'fit-x-100',
+                baseZoom: 'default',
+                behavior: 'contain',
+              },
+            });
+            editor.setCamera(editor.getCamera(), { reset: true });
+          }
+
+          let isMobile = editor.getViewportScreenBounds().width < 840;
+
+          react('update camera', () => {
+            const isMobileNow = editor.getViewportScreenBounds().width < 840;
+            if (isMobileNow === isMobile) return;
+            isMobile = isMobileNow;
+            updateCameraBounds(isMobile);
+          });
+
           updateCameraBounds(isMobile);
-        });
-
-        updateCameraBounds(isMobile);
-      }}
-      components={components}
-    />
+        }}
+        components={pdfComponents}
+      />
+    </PdfContext.Provider>
   );
 }
 

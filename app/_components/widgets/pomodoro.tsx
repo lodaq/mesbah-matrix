@@ -145,7 +145,7 @@ export default function Pomodoro() {
                       onChange={(e) => {
                         const newValue = Math.max(
                           1,
-                          Math.min(60, Number.parseInt(e.target.value) || 1),
+                          Math.min(60, Number.parseInt(e.target.value, 10) || 1),
                         );
                         setSettings((prev) => ({
                           ...prev,

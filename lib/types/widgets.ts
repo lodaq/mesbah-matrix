@@ -1,4 +1,6 @@
-import type { Layouts } from 'react-grid-layout';
+import type { LayoutItem } from 'react-grid-layout';
+
+export type Layouts = Record<string, LayoutItem[]>;
 
 export type BreakpointT = 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
 export type CompactTypeT = 'vertical' | 'horizontal' | null;

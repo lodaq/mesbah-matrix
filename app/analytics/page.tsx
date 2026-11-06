@@ -1,6 +1,6 @@
 'use client';
 
-import { useKindeAuth } from '@kinde-oss/kinde-auth-nextjs';
+import { useKindeBrowserClient } from '@kinde-oss/kinde-auth-nextjs';
 import { Separator } from '@radix-ui/react-separator';
 import { useQuery } from '@tanstack/react-query';
 import ParticlesLoader from '@/components/particles-loader';
@@ -13,7 +13,7 @@ import DailyRemindersChart from './_components/daily-reminders-chart';
 import TasksChart from './_components/tasks-chart';
 
 export default function Page() {
-  const { isAuthenticated } = useKindeAuth();
+  const { isAuthenticated } = useKindeBrowserClient();
 
   const {
     data: analytics,

@@ -4,7 +4,7 @@
 */
 @custom-variant dark (&:is(.dark *));
 
-@config '../tailwind.config.ts';
+@config "../tailwind.config.ts";
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
@@ -1373,6 +1373,7 @@
 /* react-grid-layout  */
 .react-grid-placeholder {
   border-radius: var(--radius);
+  /* biome-ignore lint/complexity/noImportantStyles: Override the grid library placeholder background. */
   background-color: hsl(var(--card)) !important;
 }
 /*

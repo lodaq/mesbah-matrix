@@ -1,4 +1,4 @@
-import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
+import type { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import { useState } from 'react';
 import { AssetRecordType, Box, createShapeId, type TLAssetId, type TLShapeId } from 'tldraw';
 
@@ -26,7 +26,7 @@ export function PdfPicker({ onOpenPdf }: { onOpenPdf(pdf: Pdf): void }) {
       'pdfjs-dist/build/pdf.worker.min.mjs',
       import.meta.url,
     ).toString();
-    const pdf = await PdfJS.getDocument(source.slice(0)).promise;
+    const pdf = await PdfJS.getDocument({ data: source.slice(0) }).promise;
     const pages: PdfPage[] = [];
 
     const canvas = window.document.createElement('canvas');

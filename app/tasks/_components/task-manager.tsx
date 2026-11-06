@@ -288,315 +288,6 @@ export default function TaskManager() {
     }).length;
   };
 
-  const ListItem = ({ list }: { list: CustomList }) => {
-    const [isHovered, setIsHovered] = useState(false);
-
-    return (
-      <Button
-        variant='ghost'
-        className='relative w-full justify-start'
-        onClick={() => setCurrentView(list.id)}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        {/* Render the icon if it's a valid React element */}
-        {React.isValidElement(list.icon) && list.icon}
-        <div className='ml-2 flex items-center'>{list.name}</div>
-        {isHovered ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant='ghost' size='icon' className='ml-auto'>
-                <MoreHorizontal className='h-4 w-4' />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem>Edit</DropdownMenuItem>
-              <DropdownMenuItem>Pin</DropdownMenuItem>
-              <DropdownMenuItem>Share</DropdownMenuItem>
-              <DropdownMenuItem>Duplicate</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => deleteCustomList(list.id)}>Delete</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <span className='ml-auto flex items-center'>
-            <span className='bg-primary mr-1 h-2 w-2 rounded-full'></span>
-            {getTaskCountForView(list.id)}
-          </span>
-        )}
-      </Button>
-    );
-  };
-
-  const DatePicker = ({
-    onDateSelect,
-    onTimeSelect,
-    onRepeatSelect,
-    onReminderSelect,
-  }: {
-    onDateSelect: (date: Date) => void;
-    onTimeSelect: (time: string) => void;
-    onRepeatSelect: (repeat: string) => void;
-    onReminderSelect: (reminder: string) => void;
-  }) => {
-    const [date, setDate] = useState<Date | undefined>(new Date());
-    const [time, setTime] = useState<string | null>(null);
-    const [repeatOption, setRepeatOption] = useState<string>('');
-    const [reminder, setReminder] = useState<string | null>(null);
-
-    const handleDateSelect = (selectedDate: Date | undefined) => {
-      if (selectedDate) {
-        setDate(selectedDate);
-        onDateSelect(selectedDate);
-      }
-    };
-
-    const handleTimeSelect = (selectedTime: string) => {
-      setTime(selectedTime);
-      onTimeSelect(selectedTime);
-    };
-
-    const handleRepeatSelect = (value: string) => {
-      setRepeatOption(value);
-      onRepeatSelect(value);
-    };
-
-    const handleReminderSelect = (value: string) => {
-      setReminder(value);
-      onReminderSelect(value);
-    };
-
-    const TimePicker = ({ onTimeSelect }: { onTimeSelect: (time: string) => void }) => {
-      const [selectedTime, setSelectedTime] = useState<string | null>(null);
-
-      const generateTimeOptions = () => {
-        const options = [];
-        for (let hour = 0; hour < 24; hour++) {
-          for (let minute = 0; minute < 60; minute += 30) {
-            const time = new Date(2023, 0, 1, hour, minute);
-            options.push(
-              time.toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-            );
-          }
-        }
-        return options;
-      };
-
-      const timeOptions = generateTimeOptions();
-
-      const handleTimeSelect = (time: string) => {
-        setSelectedTime(time);
-        onTimeSelect(time);
-      };
-
-      return (
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant='ghost' className='w-full justify-between'>
-              <div className='flex items-center'>
-                <Clock className='mr-2 h-4 w-4' />
-                <span>{selectedTime || 'Set time'}</span>
-              </div>
-              <ChevronRight className='h-4 w-4' />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className='w-56' align='start'>
-            <ScrollArea className='h-[200px]'>
-              <div className='space-y-2'>
-                {timeOptions.map((time) => (
-                  <Button
-                    key={time}
-                    variant='ghost'
-                    className='w-full justify-start'
-                    onClick={() => handleTimeSelect(time)}
-                  >
-                    <Clock className='mr-2 h-4 w-4' />
-                    {time}
-                  </Button>
-                ))}
-              </div>
-            </ScrollArea>
-          </PopoverContent>
-        </Popover>
-      );
-    };
-
-    return (
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant='ghost' size='icon' className='text-muted-foreground'>
-            <CalendarIcon className='h-4 w-4' />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className='w-auto p-0' align='start'>
-          <Tabs defaultValue='date'>
-            <TabsList className='grid w-full grid-cols-2'>
-              <TabsTrigger value='date'>Date</TabsTrigger>
-              <TabsTrigger value='duration'>Duration</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value='date' className='p-0'>
-              <div className='flex items-center justify-between p-4'>
-                <Button size='icon' variant='ghost' className='flex-1'>
-                  <Sun className='h-5 w-5' />
-                </Button>
-                <Button size='icon' variant='ghost' className='flex-1'>
-                  <Sunset className='h-5 w-5' />
-                </Button>
-                <Button size='icon' variant='ghost' className='flex-1'>
-                  <CalendarIcon className='h-5 w-5' />
-                </Button>
-                <Button size='icon' variant='ghost' className='flex-1'>
-                  <Moon className='h-5 w-5' />
-                </Button>
-              </div>
-              <Calendar
-                mode='single'
-                selected={date}
-                onSelect={handleDateSelect}
-                className='rounded-md border'
-              />
-              <div className='border-t p-3'>
-                <TimePicker onTimeSelect={handleTimeSelect} />
-              </div>
-              <div className='border-t p-3'>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant='ghost' className='w-full justify-between'>
-                      <div className='flex items-center'>
-                        <Bell className='mr-2 h-4 w-4' />
-                        <span>{reminder || 'Reminder'}</span>
-                      </div>
-                      <ChevronRight className='h-4 w-4' />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className='w-56'>
-                    <div className='space-y-2'>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleReminderSelect('5 minutes before')}
-                      >
-                        <Clock className='mr-2 h-4 w-4' />5 minutes before
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleReminderSelect('10 minutes before')}
-                      >
-                        <Clock className='mr-2 h-4 w-4' />
-                        10 minutes before
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleReminderSelect('15 minutes before')}
-                      >
-                        <Clock className='mr-2 h-4 w-4' />
-                        15 minutes before
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleReminderSelect('30 minutes before')}
-                      >
-                        <Clock className='mr-2 h-4 w-4' />
-                        30 minutes before
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleReminderSelect('1 hour before')}
-                      >
-                        <Clock className='mr-2 h-4 w-4' />1 hour before
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleReminderSelect('Custom')}
-                      >
-                        <Clock className='mr-2 h-4 w-4' />
-                        Custom
-                      </Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
-              <div className='border-t p-3'>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant='ghost' className='w-full justify-between'>
-                      <div className='flex items-center'>
-                        <Repeat className='mr-2 h-4 w-4' />
-                        <span>{repeatOption || 'Repeat'}</span>
-                      </div>
-                      <ChevronRight className='h-4 w-4' />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className='w-56'>
-                    <div className='space-y-2'>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleRepeatSelect('Daily')}
-                      >
-                        Daily
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleRepeatSelect('Weekly')}
-                      >
-                        Weekly (Sunday)
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleRepeatSelect('Monthly')}
-                      >
-                        Monthly (13th)
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleRepeatSelect('Yearly')}
-                      >
-                        Yearly (Oct 13th)
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleRepeatSelect('Every Weekday')}
-                      >
-                        Every Weekday (Mon - Fri)
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        className='w-full justify-start'
-                        onClick={() => handleRepeatSelect('Custom')}
-                      >
-                        Custom
-                      </Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
-              <div className='flex justify-between p-3'>
-                <Button variant='ghost'>Clear</Button>
-                <Button>OK</Button>
-              </div>
-            </TabsContent>
-            <TabsContent value='duration'>
-              <div className='p-3'>Duration options to be implemented</div>
-            </TabsContent>
-          </Tabs>
-        </PopoverContent>
-      </Popover>
-    );
-  };
-
   const getCurrentViewName = () => {
     switch (currentView) {
       case 'today':
@@ -666,7 +357,7 @@ export default function TaskManager() {
             {!isListsCollapsed && (
               <>
                 {customLists.map((list) => (
-                  <ListItem key={list.id} list={list} />
+                  <ListItem key={list.id} count={getTaskCountForView(list.id)} list={list} />
                 ))}
                 <Button
                   variant='ghost'
@@ -798,3 +489,316 @@ export default function TaskManager() {
     </div>
   );
 }
+
+const TimePicker = ({ onTimeSelect }: { onTimeSelect: (time: string) => void }) => {
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+
+  const generateTimeOptions = () => {
+    const options = [];
+    for (let hour = 0; hour < 24; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const time = new Date(2023, 0, 1, hour, minute);
+        options.push(
+          time.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        );
+      }
+    }
+    return options;
+  };
+
+  const timeOptions = generateTimeOptions();
+
+  const handleTimeSelect = (time: string) => {
+    setSelectedTime(time);
+    onTimeSelect(time);
+  };
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant='ghost' className='w-full justify-between'>
+          <div className='flex items-center'>
+            <Clock className='mr-2 h-4 w-4' />
+            <span>{selectedTime || 'Set time'}</span>
+          </div>
+          <ChevronRight className='h-4 w-4' />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className='w-56' align='start'>
+        <ScrollArea className='h-[200px]'>
+          <div className='space-y-2'>
+            {timeOptions.map((time) => (
+              <Button
+                key={time}
+                variant='ghost'
+                className='w-full justify-start'
+                onClick={() => handleTimeSelect(time)}
+              >
+                <Clock className='mr-2 h-4 w-4' />
+                {time}
+              </Button>
+            ))}
+          </div>
+        </ScrollArea>
+      </PopoverContent>
+    </Popover>
+  );
+};
+const DatePicker = ({
+  onDateSelect,
+  onTimeSelect,
+  onRepeatSelect,
+  onReminderSelect,
+}: {
+  onDateSelect: (date: Date) => void;
+  onTimeSelect: (time: string) => void;
+  onRepeatSelect: (repeat: string) => void;
+  onReminderSelect: (reminder: string) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [time, setTime] = useState<string | null>(null);
+  const [repeatOption, setRepeatOption] = useState<string>('');
+  const [reminder, setReminder] = useState<string | null>(null);
+
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    if (selectedDate) {
+      setDate(selectedDate);
+      onDateSelect(selectedDate);
+    }
+  };
+
+  const handleTimeSelect = (selectedTime: string) => {
+    setTime(selectedTime);
+    onTimeSelect(selectedTime);
+  };
+
+  const handleRepeatSelect = (value: string) => {
+    setRepeatOption(value);
+    onRepeatSelect(value);
+  };
+
+  const handleReminderSelect = (value: string) => {
+    setReminder(value);
+    onReminderSelect(value);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant='ghost' size='icon' className='text-muted-foreground'>
+          <CalendarIcon className='h-4 w-4' />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className='max-h-(--radix-popover-content-available-height) overflow-y-auto w-auto p-0'
+        align='start'
+      >
+        <Tabs defaultValue='date'>
+          <TabsList className='grid w-full grid-cols-2'>
+            <TabsTrigger value='date'>Date</TabsTrigger>
+            <TabsTrigger value='duration'>Duration</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value='date' className='p-0'>
+            <div className='flex items-center justify-between p-4'>
+              <Button size='icon' variant='ghost' className='flex-1'>
+                <Sun className='h-5 w-5' />
+              </Button>
+              <Button size='icon' variant='ghost' className='flex-1'>
+                <Sunset className='h-5 w-5' />
+              </Button>
+              <Button size='icon' variant='ghost' className='flex-1'>
+                <CalendarIcon className='h-5 w-5' />
+              </Button>
+              <Button size='icon' variant='ghost' className='flex-1'>
+                <Moon className='h-5 w-5' />
+              </Button>
+            </div>
+            <Calendar
+              mode='single'
+              selected={date}
+              onSelect={handleDateSelect}
+              className='rounded-md border'
+            />
+            <div className='border-t p-3'>
+              <TimePicker onTimeSelect={handleTimeSelect} />
+            </div>
+            <div className='border-t p-3'>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='ghost' className='w-full justify-between'>
+                    <div className='flex items-center'>
+                      <Bell className='mr-2 h-4 w-4' />
+                      <span>{reminder || 'Reminder'}</span>
+                    </div>
+                    <ChevronRight className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className='w-56'>
+                  <div className='space-y-2'>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleReminderSelect('5 minutes before')}
+                    >
+                      <Clock className='mr-2 h-4 w-4' />5 minutes before
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleReminderSelect('10 minutes before')}
+                    >
+                      <Clock className='mr-2 h-4 w-4' />
+                      10 minutes before
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleReminderSelect('15 minutes before')}
+                    >
+                      <Clock className='mr-2 h-4 w-4' />
+                      15 minutes before
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleReminderSelect('30 minutes before')}
+                    >
+                      <Clock className='mr-2 h-4 w-4' />
+                      30 minutes before
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleReminderSelect('1 hour before')}
+                    >
+                      <Clock className='mr-2 h-4 w-4' />1 hour before
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleReminderSelect('Custom')}
+                    >
+                      <Clock className='mr-2 h-4 w-4' />
+                      Custom
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className='border-t p-3'>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='ghost' className='w-full justify-between'>
+                    <div className='flex items-center'>
+                      <Repeat className='mr-2 h-4 w-4' />
+                      <span>{repeatOption || 'Repeat'}</span>
+                    </div>
+                    <ChevronRight className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className='w-56'>
+                  <div className='space-y-2'>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleRepeatSelect('Daily')}
+                    >
+                      Daily
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleRepeatSelect('Weekly')}
+                    >
+                      Weekly (Sunday)
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleRepeatSelect('Monthly')}
+                    >
+                      Monthly (13th)
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleRepeatSelect('Yearly')}
+                    >
+                      Yearly (Oct 13th)
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleRepeatSelect('Every Weekday')}
+                    >
+                      Every Weekday (Mon - Fri)
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      className='w-full justify-start'
+                      onClick={() => handleRepeatSelect('Custom')}
+                    >
+                      Custom
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className='flex justify-between p-3'>
+              <Button variant='ghost'>Clear</Button>
+              <Button onClick={() => setOpen(false)}>OK</Button>
+            </div>
+          </TabsContent>
+          <TabsContent value='duration'>
+            <div className='p-3'>Duration options to be implemented</div>
+          </TabsContent>
+        </Tabs>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+const ListItem = ({ list, count }: { list: CustomList; count: number }) => {
+  const { setCurrentView, deleteCustomList } = useTaskManagerStore();
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <Button
+      variant='ghost'
+      className='relative w-full justify-start'
+      onClick={() => setCurrentView(list.id)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {/* Render the icon if it's a valid React element */}
+      {React.isValidElement(list.icon) && list.icon}
+      <div className='ml-2 flex items-center'>{list.name}</div>
+      {isHovered ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size='icon' className='ml-auto'>
+              <MoreHorizontal className='h-4 w-4' />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Edit</DropdownMenuItem>
+            <DropdownMenuItem>Pin</DropdownMenuItem>
+            <DropdownMenuItem>Share</DropdownMenuItem>
+            <DropdownMenuItem>Duplicate</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => deleteCustomList(list.id)}>Delete</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <span className='ml-auto flex items-center'>
+          <span className='bg-primary mr-1 h-2 w-2 rounded-full'></span>
+          {count}
+        </span>
+      )}
+    </Button>
+  );
+};

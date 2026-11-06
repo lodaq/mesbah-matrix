@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { useState } from 'react';
-import { type Editor, exportToBlob, useEditor } from 'tldraw';
+import { type Editor, useEditor } from 'tldraw';
 import type { Pdf } from './pdf-picker';
 
 export function ExportPdfButton({ pdf }: { pdf: Pdf }) {
@@ -64,11 +64,12 @@ async function exportPdf(
       continue;
     }
 
-    const exportedPng = await exportToBlob({
-      editor,
-      ids: allIds,
+    const { blob: exportedPng } = await editor.toImage(shapesInBounds, {
       format: 'png',
-      opts: { background: false, bounds: page.bounds, padding: 0, scale: 2 },
+      background: false,
+      bounds: page.bounds,
+      padding: 0,
+      scale: 2,
     });
     tickProgress();
 
@@ -81,7 +82,9 @@ async function exportPdf(
     tickProgress();
   }
 
-  const url = URL.createObjectURL(new Blob([await pdf.save()], { type: 'application/pdf' }));
+  const url = URL.createObjectURL(
+    new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' }),
+  );
   tickProgress();
   const a = document.createElement('a');
   a.href = url;

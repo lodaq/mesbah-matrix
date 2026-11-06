@@ -3,6 +3,7 @@
 import { getCanvas, setCanvas } from '@/actions/canvas';
 import '@/app/index.css';
 import { useTheme } from 'next-themes';
+import { useEffect } from 'react';
 import { toast } from 'sonner';
 import {
   computed,
@@ -35,6 +36,7 @@ import {
   loadSnapshot,
   refreshPage,
   type TLComponents,
+  type TLUiActionItem,
   type TLUiAssetUrlOverrides,
   type TLUiContextMenuProps,
   type TLUiKeyboardShortcutsDialogProps,
@@ -47,7 +49,6 @@ import {
   useActions,
   useEditor,
   useIsToolSelected,
-  useRelevantStyles,
   useTools,
 } from 'tldraw';
 import { SlideShapeTool } from './slide-show/slide-shape-tool';
@@ -56,6 +57,29 @@ import { SlidesPanel } from './slide-show/slides-panel';
 import './slide-show/slides.css';
 import { $currentSlide, getSlides, moveToSlide } from './slide-show/use-slides';
 import { StickerTool } from './sticker-tool-util';
+
+function menuAction(action: TLUiActionItem) {
+  return {
+    ...action,
+    icon:
+      typeof action.icon === 'string' ? (
+        action.icon
+      ) : action.icon ? (
+        <div>{action.icon}</div>
+      ) : undefined,
+  };
+}
+
+function CanvasTheme() {
+  const editor = useEditor();
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    editor.user.updateUserPreferences({
+      colorScheme: resolvedTheme?.includes('dark') ? 'dark' : 'light',
+    });
+  }, [editor, resolvedTheme]);
+  return null;
+}
 
 //------------------
 // TODO: fix icons
@@ -121,7 +145,7 @@ function CustomContextMenu(props: TLUiContextMenuProps) {
   return (
     <DefaultContextMenu {...props}>
       <TldrawUiMenuGroup id='example'>
-        <TldrawUiMenuItem {...actions['clear']} />
+        <TldrawUiMenuItem {...menuAction(actions['clear'])} />
       </TldrawUiMenuGroup>
       <DefaultContextMenuContent />
     </DefaultContextMenu>
@@ -155,10 +179,10 @@ function CustomKeyboardShortcutsDialog(props: TLUiKeyboardShortcutsDialogProps) 
         <TldrawUiMenuItem {...tools['sticker']} />
       </TldrawUiMenuGroup>
       <TldrawUiMenuGroup id='File' label='File'>
-        <TldrawUiMenuItem {...actions['new-file']} />
-        <TldrawUiMenuItem {...actions['open-file']} />
-        <TldrawUiMenuItem {...actions['save-file']} />
-        <TldrawUiMenuItem {...actions['clear']} />
+        <TldrawUiMenuItem {...menuAction(actions['new-file'])} />
+        <TldrawUiMenuItem {...menuAction(actions['open-file'])} />
+        <TldrawUiMenuItem {...menuAction(actions['save-file'])} />
+        <TldrawUiMenuItem {...menuAction(actions['clear'])} />
       </TldrawUiMenuGroup>
       <DefaultKeyboardShortcutsDialogContent />
     </DefaultKeyboardShortcutsDialog>
@@ -175,10 +199,10 @@ function CustomMainMenu() {
         label='File'
         children={
           <>
-            <TldrawUiMenuItem {...actions['new-file']} />
-            <TldrawUiMenuItem {...actions['open-file']} />
-            <TldrawUiMenuItem {...actions['save-file']} />
-            <TldrawUiMenuItem {...actions['clear']} />
+            <TldrawUiMenuItem {...menuAction(actions['new-file'])} />
+            <TldrawUiMenuItem {...menuAction(actions['open-file'])} />
+            <TldrawUiMenuItem {...menuAction(actions['save-file'])} />
+            <TldrawUiMenuItem {...menuAction(actions['clear'])} />
           </>
         }
       />
@@ -239,11 +263,9 @@ function CustomQuickActions() {
 }
 //[10]
 function CustomStylePanel(props: TLUiStylePanelProps) {
-  const styles = useRelevantStyles();
-
   return (
     <DefaultStylePanel {...props}>
-      <DefaultStylePanelContent styles={styles} />
+      <DefaultStylePanelContent />
     </DefaultStylePanel>
   );
 }
@@ -394,17 +416,16 @@ const customComponents: TLComponents = {
 };
 
 export default function Canvas() {
-  const { resolvedTheme } = useTheme();
-
   return (
     <Tldraw
-      inferDarkMode={resolvedTheme?.includes('dark')}
       persistenceKey='persist'
       tools={customTools}
       overrides={customUiOverrides}
       shapeUtils={customShapeUtils}
       assetUrls={customAssetUrls}
       components={customComponents}
-    />
+    >
+      <CanvasTheme />
+    </Tldraw>
   );
 }

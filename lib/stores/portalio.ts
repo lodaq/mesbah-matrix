@@ -284,7 +284,7 @@ const usePortalioStore = create<PortalioStore>(
         delete newSlidesStates[id];
         const newSlides = { ...state.slides };
         const newLayouts = newSlides[state.currentSlideId as string].layouts;
-        Object.keys(newLayouts).map((breakpoint: string) => {
+        Object.keys(newLayouts).forEach((breakpoint: string) => {
           const els = newLayouts[breakpoint].filter((item) => item.i !== id);
           newLayouts[breakpoint] = els;
         });

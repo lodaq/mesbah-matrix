@@ -1,10 +1,10 @@
-import type { Layouts } from 'react-grid-layout';
 import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import type {
   BreakpointT,
   CompactTypeT,
   DroppingItemT,
+  Layouts,
   WidgetStatesT,
   WidgetT,
 } from '@/lib/types/widgets';

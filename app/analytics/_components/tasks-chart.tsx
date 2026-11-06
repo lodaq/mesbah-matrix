@@ -45,7 +45,7 @@ export default function TasksChart({ analytics }: { analytics: AnalyticsT }) {
   const [type, setType] = useState<AnalyticsTypeT>('day');
 
   const dayChartData = last7Days.map((day) => ({
-    day: getDayName(new Date(day).getDay().toString()),
+    period: getDayName(new Date(day).getDay().toString()),
     tasks: analytics.find((a) => a.date === day)?.finishedTasks || 0,
   }));
 
@@ -56,7 +56,7 @@ export default function TasksChart({ analytics }: { analytics: AnalyticsT }) {
     const endDate = !isThisWeek ? new Date(last7Weeks[idx + 1]) : today;
 
     return {
-      week: getOrdinalSuffix(+w.slice(-2)),
+      period: getOrdinalSuffix(+w.slice(-2)),
       tasks: analytics
         .filter((item) => {
           const itemDate = new Date(item.date);
@@ -75,7 +75,7 @@ export default function TasksChart({ analytics }: { analytics: AnalyticsT }) {
       .reduce((acc, cur) => acc + (cur.finishedTasks || 0), 0);
 
     return {
-      month: getMonthName(month),
+      period: getMonthName(month),
       tasks,
     };
   });
@@ -109,7 +109,7 @@ export default function TasksChart({ analytics }: { analytics: AnalyticsT }) {
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey={type}
+              dataKey='period'
               tickLine={false}
               axisLine={false}
               tickMargin={8}

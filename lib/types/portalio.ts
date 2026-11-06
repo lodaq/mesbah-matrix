@@ -1,4 +1,4 @@
-import type { Layouts } from 'react-grid-layout';
+import type { Layouts } from './widgets';
 export type BreakpointT = 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
 
 export type WebsiteStateT = {

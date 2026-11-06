@@ -109,10 +109,10 @@ export default function ImageWidget({ id }: { id: string }) {
           htmlFor='image-upload'
           className='group relative mt-2 flex h-72 cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white shadow-sm transition-all hover:bg-gray-50'
         >
-          <div
+          <button
+            type='button'
+            onClick={() => document.getElementById('image-upload')?.click()}
             className='absolute z-[5] h-full w-full rounded-md'
-            role='button'
-            tabIndex={0}
             aria-label='File upload drop zone'
             onDragOver={(e) => {
               e.preventDefault();

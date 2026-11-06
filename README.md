@@ -24,13 +24,13 @@ Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/Radix UI, Zustand, Fireba
 
 ## Run locally
 
-Use Node.js 20.9 or newer and pnpm.
+Use Bun 1.4.4 and Node.js 20.9 or newer (Next.js runtime).
 
 ```sh
 git clone https://github.com/lodaq/mesbah-matrix.git
 cd mesbah-matrix
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 Open http://localhost:3000. Configure your own Firebase project in an untracked `.env.local`:
@@ -51,10 +51,11 @@ Account routes also need Kinde configuration for the local app: `KINDE_CLIENT_ID
 ## Development
 
 ```sh
-pnpm check
-pnpm exec tsc --noEmit
-pnpm build
-pnpm start
+bun run test
+bun run check
+bun run typecheck
+bun run build
+bun run start
 ```
 
 - `app/_components/`: dashboard grid and widgets.
@@ -64,6 +65,10 @@ pnpm start
 
 Environment files and local account data are not source assets and must stay out of commits.
 
-## Known verification blockers
+## Upgrade notes
 
-As checked on 2026-11-06, TypeScript 7 rejects the existing `baseUrl` compiler option, and `pnpm check` reports existing lint/format findings. These need resolution before a clean release build can be claimed.
+Dependencies were updated to the latest stable releases on 2026-11-06. Bun is the package manager; use `bun install --frozen-lockfile` for reproducible installs. Keep `bun.lock` committed. Patched transitive dependency overrides address upstream pins flagged by `bun audit`; revisit them when the parent packages update.
+
+Image uploads require a signed-in user and a server-side `BLOB_READ_WRITE_TOKEN`. Blob completion callbacks are verified by the SDK. The tldraw canvas requires an appropriate license for production use; local verification displays its license notice.
+
+Validation includes the production build, TypeScript, Biome, upload boundary tests, dependency audit, and anonymous route/browser smoke checks. Authenticated Kinde/Firebase writes and real Blob uploads require service credentials and a test account.

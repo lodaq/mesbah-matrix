@@ -4,10 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Pencil, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
-  type Layout,
+  getCompactor,
   type LayoutItem,
   ResponsiveGridLayout,
-  getCompactor,
   useContainerWidth,
 } from 'react-grid-layout';
 import {
@@ -255,7 +254,7 @@ export default function PortalioPage() {
                     // callback params as immutable by convention, so if you want
                     // this to really take effect, build a new array and call
                     // your store's setter with it instead of mutating in place.
-                    e.map((item) => {
+                    e.forEach((item) => {
                       item.h = 10;
                       item.w = 10;
                     });

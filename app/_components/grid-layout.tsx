@@ -5,11 +5,11 @@ import { Frame, Lock, LockOpen, Move, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import {
   type Compactor,
+  getCompactor,
   type Layout,
   type LayoutItem,
-  type ResponsiveLayouts,
   ResponsiveGridLayout,
-  getCompactor,
+  type ResponsiveLayouts,
 } from 'react-grid-layout';
 import CloudLoader from '@/components/cloud-loader';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -64,17 +64,21 @@ export default function GridLayout({ isAuthenticated }: { isAuthenticated: boole
   }, [queryData, isAuthenticated]);
 
   if (isAuthenticated && error) return <div>Error: {error.message}</div>;
-  if ((isAuthenticated && isLoading) || (isLoading && !queryData)) return <CloudLoader />;
+  if (isAuthenticated && isLoading) return <CloudLoader />;
 
   // NOTE: v1 `Layout` (single item) is now `LayoutItem`.
   // v1 `Layout[]` is now `Layout`. v1 `Layouts` is now `ResponsiveLayouts`.
-  const onLayoutChange = (_currentLayout: Layout, allLayouts: ResponsiveLayouts<BreakpointT>) => {
+  const onLayoutChange = (_currentLayout: Layout, allLayouts: ResponsiveLayouts) => {
     if (droppingItem) return;
-    setLayouts(allLayouts);
+    setLayouts(
+      Object.fromEntries(
+        Object.entries(allLayouts).map(([key, items]) => [key, [...(items ?? [])]]),
+      ),
+    );
   };
 
-  const onBreakpointChange = (breakpoint: BreakpointT) => {
-    setCurrentBreakpoint(breakpoint);
+  const onBreakpointChange = (breakpoint: string) => {
+    setCurrentBreakpoint(breakpoint as BreakpointT);
   };
 
   const handleDeleteWidget = (i: string) => {
@@ -93,18 +97,18 @@ export default function GridLayout({ isAuthenticated }: { isAuthenticated: boole
     const newLayout = structuredClone(layout) as LayoutItem[];
     newLayout[newLayout.length - 1].isDraggable = undefined;
 
-    setLayouts({ [currentBreakpoint]: newLayout });
+    setLayouts({ ...layouts, [currentBreakpoint]: newLayout });
     setIsLayoutLocked(false);
     setDroppingItem(undefined);
   };
 
   const onResizeStop = (layout: Layout) => {
-    setLayouts({ [currentBreakpoint]: layout as LayoutItem[] });
+    setLayouts({ ...layouts, [currentBreakpoint]: [...layout] });
   };
 
   return (
     <>
-      <ResponsiveGridLayout<BreakpointT>
+      <ResponsiveGridLayout
         width={5000}
         rowHeight={1}
         maxRows={Number.POSITIVE_INFINITY}
@@ -135,7 +139,7 @@ export default function GridLayout({ isAuthenticated }: { isAuthenticated: boole
           ),
         }}
         dropConfig={{ enabled: true }}
-        droppingItem={droppingItem}
+        droppingItem={droppingItem ? { ...droppingItem, x: 0, y: 0 } : undefined}
         onLayoutChange={onLayoutChange}
         onBreakpointChange={onBreakpointChange}
         onDrop={onDrop}
